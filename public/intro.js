@@ -21,7 +21,7 @@
   const scenes = [...dialog.querySelectorAll(".prologue-scene")];
   const skip = document.getElementById("prologue-skip");
   const loads = new Map();
-  const duration = 4100;
+  const duration = 3100;
   let finished = true,
     automatic = false,
     returnFocus,
