@@ -1,4 +1,5 @@
 "use client";
+import PaidReportSample from "./PaidReportSample";
 import FiveElementsChart from "./FiveElementsChart";
 import DiscountCheckoutLabel from "./DiscountCheckoutLabel";
 import ReportType from "./ReportType";
@@ -74,8 +75,9 @@ export default function Preview({ id }: { id: string }) {
             content: (
               <section className="preview-purchase">
                 <p className="quote preview-invitation">
-                  자, 그대의 운명을 제대로 들여다볼 준비가 되었느냐?
+                  기운을 넘어, 일과 인연의 선택을 들여다보거라.
                 </p>
+                <PaidReportSample />
                 {r.purchaseEligible !== false &&
                 r.input.age !== "14-18" &&
                 r.input.age !== "under14" ? (
