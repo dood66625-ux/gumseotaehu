@@ -23,7 +23,17 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(origin);
+  const arrivalAssets = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/story/")) arrivalAssets.push(r.url());
+  });
+  await page.goto(origin + "?utm_source=instagram&utm_campaign=arrival-check");
+  await page.getByRole("link", { name: "내 사주 펼쳐보기", exact: true }).waitFor();
+  if (await page.locator("#mobile-prologue[open]").count() || arrivalAssets.length)
+    throw Error("ARRIVAL_STORY_NOT_DISABLED");
+  if (await page.evaluate(() => sessionStorage.getItem("gumseo-prologue-v1")))
+    throw Error("ARRIVAL_MARKED_STORY_SEEN");
+  await page.getByRole("button", { name: "스토리 다시 보기", exact: true }).click();
   await page.waitForFunction(
     () => document.getElementById("mobile-prologue")?.dataset.scene === "1",
   );
@@ -138,6 +148,9 @@ try {
   ]) {
     const small = await browser.newPage({ viewport: { width, height } });
     await small.goto(origin);
+    if (await small.locator("#mobile-prologue[open]").count())
+      throw Error("SMALL_ARRIVAL_STORY_OPENED");
+    await small.getByRole("button", { name: "스토리 다시 보기", exact: true }).click();
     const skip = small.getByRole("button", {
       name: "이야기 건너뛰고 메인으로",
     });
@@ -192,6 +205,7 @@ try {
   });
   await failed.route("**/story/**", (r) => r.abort());
   await failed.goto(origin);
+  await failed.getByRole("button", { name: "스토리 다시 보기", exact: true }).click();
   await failed
     .locator("#mobile-prologue")
     .waitFor({ state: "hidden", timeout: 5000 });
@@ -205,6 +219,7 @@ try {
     reducedMotion: "reduce",
   });
   await reduced.goto(origin);
+  await reduced.getByRole("button", { name: "스토리 다시 보기", exact: true }).click();
   await reduced.waitForFunction(
     () => document.getElementById("mobile-prologue")?.dataset.scene === "1",
   );
@@ -225,7 +240,9 @@ try {
       sceneDurationMs: 3100,
       autoMain: true,
       skip: true,
-      oncePerTabSession: true,
+      autoPlayOnArrival: false,
+      mobileArrivalAssets: 0,
+      sessionNotMarkedOnArrival: true,
       manualReplay: true,
       desktopAssets: 0,
       failedImageFallback: true,

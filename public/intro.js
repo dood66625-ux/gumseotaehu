@@ -22,6 +22,8 @@
   const skip = document.getElementById("prologue-skip");
   const loads = new Map();
   const duration = 3100;
+  // Restore the opening story by changing this flag to true. Manual replay stays available.
+  const autoPlayOnArrival = false;
   let finished = true,
     automatic = false,
     returnFocus,
@@ -156,7 +158,7 @@
   try {
     seen = sessionStorage.getItem(storageKey) === "done";
   } catch {}
-  if (mobile.matches && !seen) start();
+  if (autoPlayOnArrival && mobile.matches && !seen) start();
   const stage = document.querySelector(".landing-stage");
   const ctas = document.querySelector(".landing-cta-stack");
   const legal = document.querySelector(".hero-bottom .landing-links");
