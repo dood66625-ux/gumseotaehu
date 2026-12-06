@@ -1,11 +1,11 @@
 "use client";
+import { freeReading } from "../lib/free-reading";
 import PaidReportSample from "./PaidReportSample";
 import FiveElementsChart from "./FiveElementsChart";
 import DiscountCheckoutLabel from "./DiscountCheckoutLabel";
 import ReportType from "./ReportType";
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
-import { taehouNarration } from "../lib/taehou-narration";
 import {
   PRODUCT_REGULAR_PRICE_TEXT,
   REPORT_WEB_PAGE_COUNT,
@@ -32,6 +32,7 @@ export default function Preview({ id }: { id: string }) {
   if (error) return <ErrorBox error={error} />;
   if (!r) return <Loading />;
   const explanation = previewExplanations(r.chart);
+  const reading = freeReading(r.chart);
   return (
     <>
       <ScreenFlow
@@ -66,18 +67,58 @@ export default function Preview({ id }: { id: string }) {
               </section>
             ),
           },
-          ...r.preview.cards.map((card: any) => ({
+          ...reading.cards.map((card) => ({
             title: card.title,
-            content: <p>{taehouNarration(card.text)}</p>,
+            content: (
+              <section
+                className="free-reading-scroll"
+                tabIndex={0}
+                aria-label={card.title + " 풀이"}
+              >
+                {card.blocks.map((block) => (
+                  <div className="free-reading-block" key={block.label}>
+                    <h2>{block.label}</h2>
+                    <p>{block.text}</p>
+                  </div>
+                ))}
+                <p className="free-reading-next">{card.teaser}</p>
+              </section>
+            ),
           })),
           {
-            title: `금서에 담긴 ${REPORT_WEB_PAGE_COUNT}페이지`,
+            title: "그대에게 남은 질문",
             content: (
               <section className="preview-purchase">
-                <p className="quote preview-invitation">
-                  기운을 넘어, 일과 인연의 선택을 들여다보거라.
-                </p>
-                <PaidReportSample />
+                <p className="quote preview-invitation">{reading.question}</p>
+                <div
+                  className="preview-offer-scroll"
+                  tabIndex={0}
+                  aria-label="무료 풀이에서 이어지는 운명서 내용"
+                >
+                  <div className="free-paid-bridge">
+                    <p>
+                      무료에서는{" "}
+                      <strong>{reading.type.name}의 성향과 일상의 모습</strong>
+                      을 살폈느니라. 운명서에서는 그 결을 이어 다음 질문을 더
+                      깊이 살피느니라.
+                    </p>
+                    <ul>
+                      <li>
+                        <strong>어떤 일을 고를까?</strong> 맞는 직업 TOP3와
+                        강점·주의점
+                      </li>
+                      <li>
+                        <strong>어떤 사람과 편할까?</strong> 맞는 사람 TOP3와
+                        관계 조언
+                      </li>
+                      <li>
+                        <strong>언제 무엇을 돌아볼까?</strong> 대운·연간·월별
+                        흐름과 세 번의 자문
+                      </li>
+                    </ul>
+                  </div>
+                  <PaidReportSample />
+                </div>
                 {r.purchaseEligible !== false &&
                 r.input.age !== "14-18" &&
                 r.input.age !== "under14" ? (

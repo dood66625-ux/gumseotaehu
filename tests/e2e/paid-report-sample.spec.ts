@@ -22,8 +22,22 @@ test("paid report samples explain the product and keep checkout visible", async 
     }),
   );
   await page.goto("/reading/preview?id=synthetic-elements");
-  for (let i = 0; i < 3; i++)
+  for (let i = 0; i < 5; i++) {
     await page.getByRole("button", { name: "다음 →", exact: true }).click();
+    if (i === 2) {
+      const prose = page.getByRole("region", { name: "일에서 드러나는 그대", exact: true });
+      await expect(prose).toContainText("힘이 나는 순간");
+      await expect(prose).toContainText("강점의 다른 얼굴");
+      await expect(prose).toContainText("이렇게 해보거라");
+      await page.screenshot({
+        path: "var/free-reading-work-" + test.info().project.name + ".png",
+      });
+    }
+  }
+  await expect(page.locator(".free-paid-bridge")).toContainText("도전가형");
+  await expect(page.locator(".free-paid-bridge")).toContainText(
+    "맞는 직업 TOP3",
+  );
   const card = page.getByRole("button", { name: /운명서 미리 읽기/ });
   await expect(card).toBeVisible();
   const buy = page.getByRole("link", {
