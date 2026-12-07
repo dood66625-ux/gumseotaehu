@@ -56,6 +56,9 @@ function fixture() {
   db.prepare(
     "INSERT INTO pg_ledger VALUES('fixture-payment',?,22000,'paid',NULL)",
   ).run(id);
+  db.prepare(
+    "INSERT INTO report_access_events VALUES(?,?,'viewed',NULL,?)",
+  ).run(randomUUID(), id, old + 1000);
   const policy: ErasurePolicy = {
     version: 1,
     purpose: "approved-retention-erasure",

@@ -6,7 +6,7 @@ function legacy() {
   const db = new DatabaseSync(":memory:");
   db.exec(
     readFileSync("db/001-init.sql", "utf8").replace(
-      "CHECK(amount IN (22000,33000))",
+      "CHECK(amount IN (5900,22000,33000))",
       "CHECK(amount=33000)",
     ),
   );
@@ -34,7 +34,7 @@ it("migrates the old fixed-price table without altering paid amounts, sealed con
         db.prepare("SELECT * FROM " + t).all(),
       ),
     ).toEqual(before);
-    newOrder(db, 22000);
+    newOrder(db, 5900);
     expect(
       db.prepare("SELECT amount FROM orders WHERE id='old'").get()!.amount,
     ).toBe(33000);
@@ -42,12 +42,12 @@ it("migrates the old fixed-price table without altering paid amounts, sealed con
     expect(() => newOrder(db, 1, "tampered")).toThrow();
     expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     expect(db.prepare("PRAGMA foreign_keys").get()!.foreign_keys).toBe(1);
-    expect(() => newOrder(db, 22000, "old-email")).toThrow();
+    expect(() => newOrder(db, 5900, "old-email")).toThrow();
     expect(() => db.exec("DELETE FROM readings WHERE id='r'")).toThrow();
     migrateOrderPrice(db);
     expect(
       db
-        .prepare("SELECT count(*) n FROM schema_migrations WHERE version=8")
+        .prepare("SELECT count(*) n FROM schema_migrations WHERE version=10")
         .get()!.n,
     ).toBe(1);
   } finally {
@@ -58,7 +58,7 @@ it("rolls back a failed migration and restores foreign-key enforcement with old 
   const db = legacy();
   try {
     db.exec(
-      "CREATE TABLE orders_price_v8(keep_me TEXT); INSERT INTO orders_price_v8 VALUES('unrelated-existing-table')",
+      "CREATE TABLE orders_price_v10(keep_me TEXT); INSERT INTO orders_price_v10 VALUES('unrelated-existing-table')",
     );
     expect(() => migrateOrderPrice(db)).toThrow();
     expect(
@@ -69,12 +69,50 @@ it("rolls back a failed migration and restores foreign-key enforcement with old 
     );
     expect(db.prepare("PRAGMA foreign_keys").get()!.foreign_keys).toBe(1);
     expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
-    expect(() => newOrder(db, 22000)).toThrow();
+    expect(() => newOrder(db, 5900)).toThrow();
     expect(
       db
-        .prepare("SELECT count(*) n FROM schema_migrations WHERE version=8")
+        .prepare("SELECT count(*) n FROM schema_migrations WHERE version=10")
         .get()!.n,
     ).toBe(0);
+  } finally {
+    db.close();
+  }
+});
+
+it("widens the deployed 22,000/33,000 schema without repricing any historical row", () => {
+  const db = legacy();
+  try {
+    migrateOrderPrice(db);
+    // Recreate the exact previously deployed schema, including its version-8 marker.
+    const sql = db
+      .prepare("SELECT sql FROM sqlite_schema WHERE name='orders'")
+      .get()!.sql as string;
+    db.exec("PRAGMA foreign_keys=OFF; BEGIN;");
+    db.exec(
+      sql
+        .replace(
+          /CREATE TABLE [\"`]?orders[\"`]?/i,
+          "CREATE TABLE previous_orders",
+        )
+        .replace(
+          "CHECK(amount IN (5900,22000,33000))",
+          "CHECK(amount IN (22000,33000))",
+        ),
+    );
+    db.exec(
+      "INSERT INTO previous_orders SELECT * FROM orders; DROP TABLE orders; ALTER TABLE previous_orders RENAME TO orders; COMMIT; PRAGMA foreign_keys=ON;",
+    );
+    newOrder(db, 22000, "previous-price");
+    const before = db.prepare("SELECT * FROM orders ORDER BY id").all();
+    migrateOrderPrice(db);
+    migrateOrderPrice(db);
+    expect(db.prepare("SELECT * FROM orders ORDER BY id").all()).toEqual(
+      before,
+    );
+    newOrder(db, 5900, "new-price");
+    expect(() => newOrder(db, 5901, "wrong-price")).toThrow();
+    expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
   } finally {
     db.close();
   }

@@ -55,7 +55,7 @@ beforeEach(async () => {
     confirmedBirth: true,
     buyerAdult: true,
   });
-  svc.confirmPayment(s, oid, svc.mockAuthenticate(s, oid), 22000);
+  svc.confirmPayment(s, oid, svc.mockAuthenticate(s, oid), 5900);
   await svc.workOnceWithGenerator(
     async (chart) => ({ ...generate(chart), provider: "openai" }),
     oid,

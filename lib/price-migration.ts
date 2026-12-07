@@ -7,15 +7,16 @@ export function migrateOrderPrice(db: DatabaseSync) {
     )
     .get();
   if (!row || typeof row.sql !== "string") throw Error("ORDER_SCHEMA_REQUIRED");
-  const oldCheck = /CHECK\s*\(\s*amount\s*=\s*33000\s*\)/i;
+  const oldCheck =
+    /CHECK\s*\(\s*amount\s*(?:=\s*33000|IN\s*\(\s*22000\s*,\s*33000\s*\))\s*\)/i;
   if (!oldCheck.test(row.sql)) {
     if (
-      !/CHECK\s*\(\s*amount\s+IN\s*\(\s*22000\s*,\s*33000\s*\)\s*\)/i.test(
+      !/CHECK\s*\(\s*amount\s+IN\s*\(\s*5900\s*,\s*22000\s*,\s*33000\s*\)\s*\)/i.test(
         row.sql,
       )
     )
       throw Error("UNSUPPORTED_ORDER_PRICE_SCHEMA");
-    db.prepare("INSERT OR IGNORE INTO schema_migrations VALUES(8,?)").run(
+    db.prepare("INSERT OR IGNORE INTO schema_migrations VALUES(10,?)").run(
       Date.now(),
     );
     return;
@@ -41,19 +42,19 @@ export function migrateOrderPrice(db: DatabaseSync) {
       const create = current
         .replace(
           /^CREATE TABLE\s+(?:IF NOT EXISTS\s+)?["`\[]?orders["`\]]?/i,
-          "CREATE TABLE orders_price_v8",
+          "CREATE TABLE orders_price_v10",
         )
-        .replace(oldCheck, "CHECK(amount IN (22000,33000))");
+        .replace(oldCheck, "CHECK(amount IN (5900,22000,33000))");
       if (create === current) throw Error("UNSUPPORTED_ORDER_PRICE_SCHEMA");
       db.exec(create);
       db.exec(
-        "INSERT INTO orders_price_v8 SELECT * FROM orders; DROP TABLE orders; ALTER TABLE orders_price_v8 RENAME TO orders;",
+        "INSERT INTO orders_price_v10 SELECT * FROM orders; DROP TABLE orders; ALTER TABLE orders_price_v10 RENAME TO orders;",
       );
       for (const object of objects) db.exec(object.sql as string);
       if (db.prepare("PRAGMA foreign_key_check").all().length)
         throw Error("PRICE_MIGRATION_FOREIGN_KEY_FAILURE");
     }
-    db.prepare("INSERT OR IGNORE INTO schema_migrations VALUES(8,?)").run(
+    db.prepare("INSERT OR IGNORE INTO schema_migrations VALUES(10,?)").run(
       Date.now(),
     );
     db.exec("COMMIT");

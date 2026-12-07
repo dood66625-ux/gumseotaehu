@@ -5,8 +5,8 @@ export const REPORT_WEB_PAGE_NOTE =
 export const PRODUCT_REGULAR_PRICE_KRW = 44000;
 export const PRODUCT_REGULAR_PRICE_TEXT =
   PRODUCT_REGULAR_PRICE_KRW.toLocaleString("ko-KR");
-export const PRODUCT_PRICE_KRW = 22000;
+export const PRODUCT_PRICE_KRW = 5900;
 export const PRODUCT_PRICE_TEXT = PRODUCT_PRICE_KRW.toLocaleString("ko-KR");
 export function isSupportedOrderAmount(value: number) {
-  return value === PRODUCT_PRICE_KRW || value === 33000;
+  return value === PRODUCT_PRICE_KRW || value === 22000 || value === 33000;
 }

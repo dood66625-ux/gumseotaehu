@@ -167,7 +167,7 @@ try {
   await post("payments/confirm", {
     orderId: order.id,
     paymentKey: payment.paymentKey,
-    amount: 22000,
+    amount: 5900,
   });
   await expect
     .poll(async () => (await get("orders/" + order.id)).fulfillment, {

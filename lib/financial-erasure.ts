@@ -2,6 +2,7 @@
 import type { DatabaseSync } from "node:sqlite";
 const orderChildren = new Set([
   "reports",
+  "report_access_events",
   "ai_generation_evidence",
   "taehou_counsel",
   "jobs",

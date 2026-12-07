@@ -125,13 +125,13 @@ it("missing MID blocks all payment effects before a backend call", async () => {
   expect(f.backend.recover).not.toHaveBeenCalled();
   expect(f.backend.refund).not.toHaveBeenCalled();
 });
-it("validates callback against the fixed server order and 22000; never accepts user/customer fields", async () => {
+it("validates callback against the fixed server order and 5900; never accepts user/customer fields", async () => {
   const f = fixture();
   await f.start();
-  const valid = { orderId: id, paymentKey: "opaque key", amount: 22000 };
+  const valid = { orderId: id, paymentKey: "opaque key", amount: 5900 };
   for (const changes of [
     { amount: 33000 },
-    { amount: "22000" },
+    { amount: "5900" },
     { orderId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" },
     { paymentKey: "\nprivate" },
     { customerEmail: "real@example.com" },
@@ -141,7 +141,7 @@ it("validates callback against the fixed server order and 22000; never accepts u
     ).toBeGreaterThanOrEqual(400);
   expect(f.backend.confirm).not.toHaveBeenCalled();
   expect((await f.request("/confirm", valid)).status).toBe(200);
-  expect(f.backend.confirm).toHaveBeenCalledWith("opaque key", 22000);
+  expect(f.backend.confirm).toHaveBeenCalledWith("opaque key", 5900);
 });
 it("rejects cross-origin, bad content types, extra fields and oversized bodies", async () => {
   const f = fixture();
@@ -163,7 +163,7 @@ it("does not trust GET success or provider messages; errors never include provid
   const f = fixture();
   await f.start();
   const page = await f.request(
-    "/success?orderId=" + id + "&amount=22000&paymentKey=opaque-private",
+    "/success?orderId=" + id + "&amount=5900&paymentKey=opaque-private",
   );
   expect(await page.text()).not.toContain("opaque-private");
   expect(f.backend.confirm).not.toHaveBeenCalled();

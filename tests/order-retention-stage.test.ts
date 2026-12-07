@@ -12,7 +12,7 @@ function setup() {
   );
   source
     .prepare(
-      "INSERT INTO orders VALUES('a',22000,'paid','fixture-key',?,?, 'encrypted-email','encrypted-consent','do-not-copy-birth')",
+      "INSERT INTO orders VALUES('a',5900,'paid','fixture-key',?,?, 'encrypted-email','encrypted-consent','do-not-copy-birth')",
     )
     .run(Date.UTC(2020, 0, 1), Date.UTC(2020, 0, 2));
   return { source, vault };
@@ -79,7 +79,7 @@ it("refuses stale review or the same database and rolls back a partial batch", (
       }),
     ).toThrow();
     source.exec(
-      "INSERT INTO orders VALUES('b',22000,'paid','x',1,NULL,'e','c','birth')",
+      "INSERT INTO orders VALUES('b',5900,'paid','x',1,NULL,'e','c','birth')",
     );
     expect(() => stageOrderRetention(source, vault, options)).toThrow();
     expect(

@@ -52,7 +52,7 @@ class MerchantReviewTests(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as blocked:
                     first.open(urllib.request.Request('http://127.0.0.1:3212/confirm',data=b'{}',headers={'Origin':'https://evil.example','Content-Type':'application/json'}))
                 self.assertEqual(blocked.exception.code,403)
-                payload=json.dumps({'orderId':a['order']['id'],'paymentKey':'test-fixture-bound-key','amount':22000}).encode()
+                payload=json.dumps({'orderId':a['order']['id'],'paymentKey':'test-fixture-bound-key','amount':5900}).encode()
                 request=urllib.request.Request('http://127.0.0.1:3212/confirm',data=payload,headers={'Origin':'http://127.0.0.1:3212','Content-Type':'application/json'})
                 self.assertEqual(json.load(first.open(request))['state'],'verified')
                 for _ in range(40):

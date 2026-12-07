@@ -84,7 +84,7 @@ async function createPaid(page: Page, email: string, close = false) {
         await post(page, "payments/confirm", {
           orderId: order.id,
           paymentKey: p.paymentKey,
-          amount: 22000,
+          amount: 5900,
         })
       ).ok(),
     ).toBeTruthy();
@@ -110,7 +110,7 @@ test("landing remains usable without API; responsive, reduced motion and accessi
       .click();
     await expect(page.locator("#mobile-prologue")).not.toBeVisible();
   }
-  await expect(page.locator(".book-price")).toContainText("22,000");
+  await expect(page.locator(".book-price")).toContainText("5,900");
   await expect(page.locator("body")).not.toContainText("33,000원");
   await expect(
     page.getByRole("link", { name: "내 사주 펼쳐보기" }),
@@ -179,15 +179,15 @@ test("complete mobile UI journey: birth, preview, verified checkout, report, PDF
   await page.locator(".screen-flow").waitFor();
   while (
     !(await page
-      .getByRole("link", { name: "22,000원 할인 결제하기" })
+      .getByRole("link", { name: "5,900원 할인 결제하기" })
       .isVisible())
   )
     await page.locator(".screen-flow-controls button").last().click();
   await page
-    .getByRole("link", { name: "22,000원 할인 결제하기" })
+    .getByRole("link", { name: "5,900원 할인 결제하기" })
     .click();
   await page.locator(".checkout-flow").waitFor();
-  await expect(page.locator(".price")).toContainText("22,000원");
+  await expect(page.locator(".price")).toContainText("5,900원");
   await page.getByLabel("이메일 주소").fill(email);
   await page.getByRole("button", { name: "인증번호 요청" }).click();
   await page.getByRole("button", { name: "체험용 인증번호 확인" }).click();
@@ -336,7 +336,7 @@ test("API rejects CSRF, amount tampering, fake callback, minor payment and admin
       await post(page, "payments/confirm", {
         orderId: o.id,
         paymentKey: "fake",
-        amount: 22000,
+        amount: 5900,
       })
     ).status(),
   ).toBe(400);
@@ -477,7 +477,7 @@ test("concurrent confirmation requests settle once", async ({ page }, info) => {
       post(page, "payments/confirm", {
         orderId: o.id,
         paymentKey: p.paymentKey,
-        amount: 22000,
+        amount: 5900,
       }),
     ),
   );
@@ -606,7 +606,7 @@ test("test PG webhook stays disabled and cannot be used as a browser payment cal
       data: {
         orderId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         status: "DONE",
-        totalAmount: 22000,
+        totalAmount: 5900,
       },
     },
   });

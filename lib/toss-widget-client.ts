@@ -1,3 +1,4 @@
+import { isSupportedOrderAmount } from "./product";
 /** Browser SDK loader, invoked only after the server selects enrolled live checkout. */
 type Agreement = {
   on: (
@@ -44,7 +45,7 @@ export async function openLiveWidget(
   if (
     !/^live_gck_[A-Za-z0-9_]{8,500}$/.test(info.clientKey) ||
     !Number.isSafeInteger(info.amount) ||
-    ![22000, 33000].includes(info.amount)
+    !isSupportedOrderAmount(info.amount)
   )
     throw Error("결제 정보를 다시 확인해 주세요.");
   if (!window.TossPayments) {

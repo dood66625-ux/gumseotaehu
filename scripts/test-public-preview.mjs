@@ -33,7 +33,7 @@ try {
       .click();
     await page.locator("#mobile-prologue").waitFor({ state: "hidden" });
   }
-  if (!(await page.locator(".book-price").textContent()).includes("22,000"))
+  if (!(await page.locator(".book-price").textContent()).includes("5,900"))
     throw Error("Preview price is stale");
   await page.getByRole("link", { name: "내 사주 펼쳐보기" }).click();
   if (
@@ -59,16 +59,16 @@ try {
   await page.locator(".screen-flow").waitFor();
   while (
     !(await page
-      .getByRole("link", { name: "22,000원 할인 결제하기" })
+      .getByRole("link", { name: "5,900원 할인 결제하기" })
       .isVisible())
   )
     await page.locator(".screen-flow-controls button").last().click();
   await page
-    .getByRole("link", { name: "22,000원 할인 결제하기" })
+    .getByRole("link", { name: "5,900원 할인 결제하기" })
     .click();
   await page.locator(".checkout-flow").waitFor();
   await page.getByLabel("이메일 주소").waitFor();
-  if (!(await page.locator(".price").textContent()).includes("22,000"))
+  if (!(await page.locator(".price").textContent()).includes("5,900"))
     throw Error("Checkout price mismatch");
   if (
     (await page.getByLabel("이메일 주소").inputValue()) !==

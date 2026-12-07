@@ -24,7 +24,7 @@ test("normal and sale prices are clear without changing the order amount", async
   const { id } = await response.json();
   await page.goto("/reading/preview?id=" + id);
   const purchase = page.getByRole("link", {
-    name: "22,000원 할인 결제하기",
+    name: "5,900원 할인 결제하기",
     exact: true,
   });
   for (let n = 0; n < 10 && !(await purchase.isVisible()); n++)
@@ -32,7 +32,7 @@ test("normal and sale prices are clear without changing the order amount", async
   await expect(purchase).toBeVisible();
   await expect(purchase.locator("del")).toHaveText("44,000원");
   await expect(purchase.locator("span span")).toHaveText(
-    "22,000원 할인 결제하기",
+    "5,900원 할인 결제하기",
   );
   const rect = await purchase.boundingBox();
   expect(rect!.x).toBeGreaterThanOrEqual(0);
@@ -46,6 +46,6 @@ test("normal and sale prices are clear without changing the order amount", async
     path: "var/sale-price-button-" + test.info().project.name + ".png",
   });
   await purchase.click();
-  await expect(page.locator(".checkout-product .price")).toHaveText("22,000원");
+  await expect(page.locator(".checkout-product .price")).toHaveText("5,900원");
   await expect(page.locator(".checkout-product del")).toHaveCount(0);
 });

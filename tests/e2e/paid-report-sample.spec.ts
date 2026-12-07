@@ -41,7 +41,7 @@ test("paid report samples explain the product and keep checkout visible", async 
   const card = page.getByRole("button", { name: /운명서 미리 읽기/ });
   await expect(card).toBeVisible();
   const buy = page.getByRole("link", {
-    name: "22,000원 할인 결제하기",
+    name: "5,900원 할인 결제하기",
     exact: true,
   });
   await expect(buy).toHaveAttribute("href", "/checkout?id=synthetic-elements");

@@ -37,7 +37,7 @@ it("explains the active product and three counsel questions without demo or unav
   const content = renderToStaticMarkup(
     createElement(ContentGuide, { live: true }),
   );
-  expect(content).toContain("22,000");
+  expect(content).toContain("5,900");
   expect(content).toContain("세 번");
   expect(content).not.toMatch(
     /현재 공개 화면은 가상|실제 구매와 고객 이메일 발송은 제공하지 않습니다/,

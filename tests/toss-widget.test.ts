@@ -11,8 +11,8 @@ const p = {
   mId: "fixture-mid",
   currency: "KRW",
   type: "NORMAL",
-  totalAmount: 22000,
-  balanceAmount: 22000,
+  totalAmount: 5900,
+  balanceAmount: 5900,
   status: "DONE",
   approvedAt: new Date().toISOString(),
 };
@@ -42,13 +42,13 @@ it("widget recovery requires the already-bound payment key and validates order/a
     "REQUIRES_BOUND_PAYMENT_KEY",
   );
   expect(send).not.toHaveBeenCalled();
-  expect(await gateway.lookup(p.orderId, 22000, p.paymentKey)).toMatchObject(p);
+  expect(await gateway.lookup(p.orderId, 5900, p.paymentKey)).toMatchObject(p);
   expect(send.mock.calls[0][0]).toBe(
     "https://api.tosspayments.com/v1/payments/" +
       encodeURIComponent(p.paymentKey),
   );
   send.mockResolvedValue(Response.json({ ...p, paymentKey: "another-key" }));
-  await expect(gateway.lookup(p.orderId, 22000, p.paymentKey)).rejects.toThrow(
+  await expect(gateway.lookup(p.orderId, 5900, p.paymentKey)).rejects.toThrow(
     "PG_RESPONSE_MISMATCH",
   );
 });
@@ -80,7 +80,7 @@ it("widget confirm and full cancel retain server amounts and stable idempotency 
         cancels: [
           {
             transactionKey: "opaque-cancel-key",
-            cancelAmount: 22000,
+            cancelAmount: 5900,
             cancelStatus: "DONE",
           },
         ],
@@ -90,11 +90,11 @@ it("widget confirm and full cancel retain server amounts and stable idempotency 
     "test_gsk_fixture",
     createTossTestTransport({ enabled: true, fetch: send }),
   );
-  await t.confirm(p.orderId, p.paymentKey, 22000);
-  await t.cancel(p.orderId, p.paymentKey, "합성 주문 전액 취소", 22000);
-  expect(JSON.parse(send.mock.calls[0][1]!.body as string).amount).toBe(22000);
+  await t.confirm(p.orderId, p.paymentKey, 5900);
+  await t.cancel(p.orderId, p.paymentKey, "합성 주문 전액 취소", 5900);
+  expect(JSON.parse(send.mock.calls[0][1]!.body as string).amount).toBe(5900);
   expect(JSON.parse(send.mock.calls[1][1]!.body as string).cancelAmount).toBe(
-    22000,
+    5900,
   );
   expect(
     (send.mock.calls[0][1]!.headers as Record<string, string>)[
@@ -113,7 +113,7 @@ it("widget test keys never enable the default blocked transport", async () => {
     new TossTestContract("test_gsk_fixture").confirm(
       p.orderId,
       p.paymentKey,
-      22000,
+      5900,
     ),
   ).rejects.toThrow("NOT_APPROVED");
 });

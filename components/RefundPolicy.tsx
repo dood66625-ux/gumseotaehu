@@ -1,3 +1,4 @@
+import { PRODUCT_PRICE_TEXT } from "../lib/product";
 import { business } from "../lib/business";
 
 export default function RefundPolicy() {
@@ -5,8 +6,8 @@ export default function RefundPolicy() {
     <section className="page legal" aria-labelledby="refund-title">
       <h1 id="refund-title">환불 및 취소 규정</h1>
       <p>
-        금서태후 종합 운명서는 22,000원 일회성 디지털콘텐츠입니다. 자동 구독이나
-        정기결제는 없습니다.
+        금서태후 종합 운명서는 {PRODUCT_PRICE_TEXT}원 일회성 디지털콘텐츠입니다.
+        자동 구독이나 정기결제는 없습니다.
       </p>
       <h2>콘텐츠 제공 전 취소</h2>
       <p>

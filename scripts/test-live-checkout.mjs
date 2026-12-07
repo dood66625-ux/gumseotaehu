@@ -88,7 +88,7 @@ try {
           mode: "live",
           clientKey: "live_gck_synthetic_fixture_key",
           orderId: oid,
-          amount: 22000,
+          amount: 5900,
           currency: "KRW",
           orderName: "금서태후 종합 운명서",
         };
@@ -155,7 +155,7 @@ try {
         );
         throw error;
       });
-    const pay = page.getByRole("button", { name: "22,000원 할인 결제하기" });
+    const pay = page.getByRole("button", { name: "5,900원 할인 결제하기" });
     if (await pay.isDisabled()) throw Error("WIDGET_EVENT_LOCKED_PAYMENT");
     await pay.click();
     await page
@@ -173,7 +173,7 @@ try {
       payments: window.__payments,
     }));
     if (
-      capture.amount.value !== 22000 ||
+      capture.amount.value !== 5900 ||
       capture.payments.length !== 1 ||
       capture.payments[0].successUrl !== origin + "/checkout/success"
     )
@@ -189,7 +189,7 @@ try {
     await advanceCheckout();
     await page.getByRole("button", { name: "카드 결제 수단 선택" }).click();
     const missedEventPay = page.getByRole("button", {
-      name: "22,000원 할인 결제하기",
+      name: "5,900원 할인 결제하기",
     });
     await missedEventPay.waitFor();
     if (await missedEventPay.isDisabled())
@@ -202,7 +202,7 @@ try {
     confirmation = "success";
     posts = [];
     await page.goto(
-      origin + "/?return=1&paymentKey=synthetic-key-012345&amount=22000",
+      origin + "/?return=1&paymentKey=synthetic-key-012345&amount=5900",
     );
     await page
       .locator(".status")
@@ -217,7 +217,7 @@ try {
     confirmation = "fail";
     posts = [];
     await page.goto(
-      origin + "/?return=1&paymentKey=synthetic-key-012345&amount=22000",
+      origin + "/?return=1&paymentKey=synthetic-key-012345&amount=5900",
     );
     await page.getByRole("button", { name: "같은 주문 다시 확인" }).waitFor();
     await page.waitForTimeout(100);

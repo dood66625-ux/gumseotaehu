@@ -1,3 +1,4 @@
+import { PRODUCT_PRICE_KRW } from "../product";
 import { isDeepStrictEqual } from "node:util";
 import { one } from "../db";
 import { open } from "../security";
@@ -13,7 +14,7 @@ export function assertTossSyntheticOrder(customer: Session, orderId: string) {
   if (
     !reading ||
     !isDeepStrictEqual(open(reading.input_enc), syntheticBirths.known) ||
-    order.amount !== 22000
+    order.amount !== PRODUCT_PRICE_KRW
   )
     throw Error("SYNTHETIC_ORDER_REQUIRED");
   return order;

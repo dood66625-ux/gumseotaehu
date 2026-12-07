@@ -26,7 +26,7 @@ const json=async(path,body)=>(await call(path,body)).json();
 if(phase==='before'){
  await json('session',{});const auth=await json('auth/request',{email:'runtime-smoke@example.invalid'});const mail=await json('local-mail/'+auth.challengeId);await json('auth/verify',{challengeId:auth.challengeId,code:mail.code});
  const reading=await json('readings',{name:'가상검증',date:'1995-05-15',calendar:'solar',leap:false,time:'10:30',sex:'female',place:'KR',age:'19+',self:true,consent:true});
- const order=await json('orders',{readingId:reading.id,consent:{terms:true,privacy:true,withdrawal:true,confirmedBirth:true,buyerAdult:true}});const p=await json('payments/authenticate',{orderId:order.id});await json('payments/confirm',{orderId:order.id,paymentKey:p.paymentKey,amount:22000});
+ const order=await json('orders',{readingId:reading.id,consent:{terms:true,privacy:true,withdrawal:true,confirmedBirth:true,buyerAdult:true}});const p=await json('payments/authenticate',{orderId:order.id});await json('payments/confirm',{orderId:order.id,paymentKey:p.paymentKey,amount:5900});
  let ready=false;for(let i=0;i<80;i++){if((await json('orders/'+order.id)).fulfillment==='ready'){ready=true;break;}await new Promise(r=>setTimeout(r,250));}assert.ok(ready,'Worker did not publish synthetic report');
  const report=await json('reports/'+order.id);const pdf=Buffer.from(await(await call('reports/'+order.id+'/pdf')).arrayBuffer());assert.equal(pdf.subarray(0,4).toString(),'%PDF');assert.ok(pdf.length>2000);
  fs.writeFileSync(file,JSON.stringify({cookie,order:order.id,hash:digest(report)}),{mode:0o600});
@@ -79,7 +79,7 @@ try {
   const result = {
     syntheticOnly: true,
     mode: "local-mock",
-    orderPrice: 22000,
+    orderPrice: 5900,
     pdfValid: true,
     reportUnchangedAfterRestart: true,
     persistentDatabase: true,

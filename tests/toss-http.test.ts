@@ -11,13 +11,13 @@ const request: HttpRequest = {
     Authorization:
       "Basic " + Buffer.from("test_sk_synthetic:").toString("base64"),
   },
-  body: { amount: 22000 },
+  body: { amount: 5900 },
   timeoutMs: 100,
 };
 const paid = {
   paymentKey: "synthetic-payment",
   orderId: "synthetic-order",
-  totalAmount: 22000,
+  totalAmount: 5900,
   status: "DONE",
 };
 describe("Toss HTTP test transport, all requests intercepted", () => {
@@ -60,7 +60,7 @@ describe("Toss HTTP test transport, all requests intercepted", () => {
       "test_sk_synthetic",
       createTossTestTransport({ enabled: true, fetch: send }),
     );
-    expect((await t.confirm(paid.orderId, paid.paymentKey, 22000)).status).toBe(
+    expect((await t.confirm(paid.orderId, paid.paymentKey, 5900)).status).toBe(
       "DONE",
     );
     expect(send.mock.calls[0][0]).toBe(
@@ -69,7 +69,7 @@ describe("Toss HTTP test transport, all requests intercepted", () => {
     expect(send.mock.calls[0][1]?.redirect).toBe("error");
     expect(send.mock.calls[0][1]?.cache).toBe("no-store");
     expect(JSON.parse(send.mock.calls[0][1]?.body as string).amount).toBe(
-      22000,
+      5900,
     );
   });
   it("looks up settlement and verifies full cancellation through HTTP", async () => {
@@ -83,7 +83,7 @@ describe("Toss HTTP test transport, all requests intercepted", () => {
           cancels: [
             {
               transactionKey: "synthetic-cancel",
-              cancelAmount: 22000,
+              cancelAmount: 5900,
               cancelStatus: "DONE",
             },
           ],
@@ -103,7 +103,7 @@ describe("Toss HTTP test transport, all requests intercepted", () => {
       "https://api.tosspayments.com/v1/payments/synthetic-payment/cancel",
     );
     expect(JSON.parse(send.mock.calls[1][1]?.body as string).cancelAmount).toBe(
-      22000,
+      5900,
     );
   });
   it.each([401, 429, 500])(
@@ -176,7 +176,7 @@ describe("Toss HTTP test transport, all requests intercepted", () => {
       createTossTestTransport({ enabled: true, fetch: send }),
     );
     await expect(
-      t.confirm(paid.orderId, paid.paymentKey, 22000),
+      t.confirm(paid.orderId, paid.paymentKey, 5900),
     ).rejects.toThrow("PG_RESPONSE_MISMATCH");
   });
 });

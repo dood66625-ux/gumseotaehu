@@ -28,7 +28,7 @@ function fixture() {
     );
     d.prepare(
       "INSERT INTO orders(id,reading_id,email_hash,email_enc,amount,payment_status,fulfillment,created,consent_enc) VALUES(?,?,?,?,?,'pending','waiting',?,?)",
-    ).run(id, id, "h", "x", 22000, 1, "x");
+    ).run(id, id, "h", "x", 5900, 1, "x");
   }
   return d;
 }
