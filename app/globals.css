@@ -5102,3 +5102,16 @@ a,button,summary {-webkit-tap-highlight-color:transparent;}
 .free-reading-scroll:focus-visible{outline:1px solid #c7a76a;outline-offset:4px;}.free-reading-block{margin:0 0 18px;}.screen-flow-copy .free-reading-block h2{font:600 13px/1.6 var(--sans);color:#e9cb90;margin:0 0 5px;}.screen-flow-copy .free-reading-block p{font-size:14px;line-height:1.9;margin:0;word-break:keep-all;}.screen-flow-copy .free-reading-next{font-size:13px;line-height:1.8;color:#d5b67d;border-top:1px solid #b3986544;padding-top:12px;}.screen-flow-copy .free-paid-bridge p{font-size:12px;line-height:1.7;margin:7px 0;}.free-paid-bridge ul{list-style:none;margin:8px 0;padding:0;}.free-paid-bridge li{font:400 11px/1.8 var(--sans);margin:5px 0;color:#c9bda5;}.free-paid-bridge strong{color:#e7cc98;font-weight:600;}.preview-purchase .preview-invitation{font-size:15px;line-height:1.7;margin:5px 0 8px;}.screen-flow-copy:has(.preview-purchase){padding-top:0;}.preview-explained .preview-explanation{max-height:19svh;overflow-y:auto;overscroll-behavior:contain;padding-right:5px;}
 @media(max-height:700px){.free-reading-scroll{max-height:calc(58svh - 108px);}.screen-flow-copy .free-reading-block p{font-size:13px;line-height:1.8;}.screen-flow-copy:has(.preview-purchase) h1{font-size:18px;margin-bottom:5px;}.preview-purchase .preview-invitation{font-size:12px;margin:3px 0;}.screen-flow-copy .free-paid-bridge p{font-size:10px;line-height:1.5;margin:4px 0;}.free-paid-bridge ul{margin:4px 0;}.free-paid-bridge li{font-size:10px;line-height:1.6;margin:2px 0;}.preview-purchase .paid-sample-card{padding:6px 9px;margin:5px 0;}.preview-purchase .paid-sample-card>span:last-child{display:none;}.preview-purchase .paid-sample-kicker{font-size:9px;}.preview-purchase .chapter-list-trigger{padding:4px 0;}}
 .preview-offer-scroll{max-height:19svh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9e8051 #ffffff08;padding-right:5px;}.preview-offer-scroll:focus-visible{outline:1px solid #c7a76a;outline-offset:3px;}
+
+/* Sample dialog owns its palette instead of mixing parchment and dark-theme colors. */
+.chapter-dialog.paid-sample-dialog{background:#17130e;color:#f0e3ca;border-color:#a68850;color-scheme:dark;}
+.paid-sample-dialog h2,.paid-sample-dialog .paid-sample-excerpt h3{color:#efd29a;}
+.paid-sample-dialog .eyebrow,.paid-sample-dialog .hint{color:#cdbda0;opacity:1;}
+.paid-sample-dialog .paid-sample-options button{background:#2a241b;color:#f0e3ca;border-color:#a48858;min-height:44px;}
+.paid-sample-dialog .paid-sample-options button[aria-pressed=true]{background:#d8bb82;color:#21170b;border-color:#efd29a;font-weight:600;box-shadow:inset 0 -3px #89672d;}
+.paid-sample-dialog .paid-sample-options button:hover{background:#3b3022;color:#fff0ce;}
+.paid-sample-dialog .paid-sample-options button[aria-pressed=true]:hover{background:#ecd09b;color:#21170b;}
+.paid-sample-dialog>.button{background:#d8bb82;color:#21170b;border-color:#efd29a;min-height:48px;}
+.paid-sample-dialog>.button:hover{background:#ecd09b;color:#21170b;}
+.paid-sample-dialog .dialog-close{background:#2a241b;color:#f0e3ca;border:1px solid #a48858;border-radius:4px;}
+.paid-sample-dialog button:focus-visible{outline:2px solid #fff0ce;outline-offset:3px;}

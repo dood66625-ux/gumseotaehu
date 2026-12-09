@@ -25,7 +25,10 @@ test("paid report samples explain the product and keep checkout visible", async 
   for (let i = 0; i < 5; i++) {
     await page.getByRole("button", { name: "다음 →", exact: true }).click();
     if (i === 2) {
-      const prose = page.getByRole("region", { name: "일에서 드러나는 그대", exact: true });
+      const prose = page.getByRole("region", {
+        name: "일에서 드러나는 그대",
+        exact: true,
+      });
       await expect(prose).toContainText("힘이 나는 순간");
       await expect(prose).toContainText("강점의 다른 얼굴");
       await expect(prose).toContainText("이렇게 해보거라");
@@ -58,6 +61,29 @@ test("paid report samples explain the product and keep checkout visible", async 
   const dialog = page.getByRole("dialog", { name: "어떤 이야기가 담기는가" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("그대의 풀이 결과는 아니니라");
+  // Check actual rendered foreground/background contrast in selected and unselected states.
+  const contrast = async () =>
+    dialog.locator("button").evaluateAll((buttons) => {
+      const luminance = (rgb: string) => {
+        const c = (rgb.match(/[\d.]+/g) || [])
+          .slice(0, 3)
+          .map(Number)
+          .map((v) => {
+            v /= 255;
+            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          });
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      return buttons.map((b) => {
+        const s = getComputedStyle(b);
+        const a = luminance(s.color),
+          c = luminance(s.backgroundColor);
+        return (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+      });
+    });
+  for (const ratio of await contrast())
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+
   await dialog
     .getByRole("button", { name: "연애와 인연", exact: true })
     .click();
@@ -70,6 +96,13 @@ test("paid report samples explain the product and keep checkout visible", async 
   await expect(dialog.getByRole("heading", { level: 3 })).toContainText(
     "그대의 길을 버리지 말거라",
   );
+  await page.mouse.move(0, 0);
+  for (const ratio of await contrast())
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await dialog.screenshot({
+    path: "var/paid-sample-dialog-" + test.info().project.name + ".png",
+  });
   await dialog.getByRole("button", { name: "살펴보았습니다" }).click();
   await expect(dialog).not.toBeVisible();
   await expect(card).toBeFocused();
